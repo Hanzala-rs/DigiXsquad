@@ -1,93 +1,66 @@
 import type { SiteContent } from '@digixsquad/api-client';
 import { Reveal } from '@/components/motion/Reveal';
 import { Container, Eyebrow } from '@/components/sections/primitives';
-import { homeAnchors, homeSections } from '@/content/home';
-import { cn } from '@/lib/utils';
+import { founderPortraitSrc, homeAnchors, homeSections } from '@/content/home';
 import { TeamPortrait } from './team-portrait';
+import { TeamShowcase } from './TeamShowcase';
 
-/**
- * Leadership rows from `content.team`, alternating sides (text | photo, then photo | text);
- * each half slides in from its own side. Hidden when there are no members.
- */
 export function TeamSection({ content }: { content: SiteContent }) {
-  const team = content.team ?? [];
-  if (team.length === 0) return null;
-
   const copy = homeSections.team;
+  const members = (content.team ?? []).map((member) => {
+    if (member.name === 'Director Name' && member.title === 'Director') {
+      return { ...member, ...copy.firstDirector };
+    }
+    if (member.photo_url === '/brand/founder-portrait.webp') {
+      return { ...member, photo_url: founderPortraitSrc };
+    }
+    return member;
+  });
+  if (members.length === 0) return null;
+
+  const needsDirectorSlot =
+    members.length === 2 &&
+    members.some(({ title }) => /\bfounder\b/i.test(title)) &&
+    members.filter(({ title }) => /\bdirector\b/i.test(title)).length === 1;
+  const team: typeof members = needsDirectorSlot ? [...members, copy.pendingDirector] : members;
   const headingId = `${homeAnchors.team}-title`;
-  const total = String(team.length).padStart(2, '0');
+  const portraits = team.map((member) => <TeamPortrait key={member.name} member={member} />);
 
   return (
     <section
       id={homeAnchors.team}
       aria-labelledby={headingId}
-      className="relative overflow-x-clip bg-surface py-20 md:py-28"
+      className="border-y border-border bg-[#101510] py-20 md:py-24"
     >
-      <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent"
-        aria-hidden="true"
-      />
       <Container>
-        <Reveal className="mb-14 max-w-2xl space-y-3 md:mb-20">
+        <Reveal className="mb-10 space-y-3 border-b border-border pb-6 md:mb-12">
           <Eyebrow>{copy.eyebrow}</Eyebrow>
-          <h2 id={headingId} className="text-fluid-h2 font-bold uppercase">
+          <h2 id={headingId} className="text-fluid-h1 font-sans font-semibold tracking-tight">
             {copy.title}
           </h2>
         </Reveal>
 
-        <ul className="space-y-20 md:space-y-28">
-          {team.map((member, i) => {
-            const photoRight = i % 2 === 0;
-            return (
-              <li
-                key={`${member.name}-${member.title}`}
-                className="grid items-center gap-10 min-[820px]:grid-cols-2 min-[820px]:gap-14 lg:gap-20"
-              >
-                <Reveal
-                  from={photoRight ? 'right' : 'left'}
-                  distance={64}
-                  amount={0.3}
-                  className={cn(photoRight ? 'min-[820px]:order-2' : 'min-[820px]:order-1')}
-                >
-                  <TeamPortrait member={member} />
-                </Reveal>
-
-                <Reveal
-                  from={photoRight ? 'left' : 'right'}
-                  distance={64}
-                  delay={0.1}
-                  amount={0.3}
-                  className={cn(
-                    'relative',
-                    photoRight ? 'min-[820px]:order-1' : 'min-[820px]:order-2',
-                  )}
-                >
-                  <p
-                    aria-hidden="true"
-                    className="font-heading text-sm font-semibold tracking-[0.3em] text-muted-foreground"
-                  >
-                    <span className="text-primary">{String(i + 1).padStart(2, '0')}</span> / {total}
-                  </p>
-                  <h3 className="mt-4 font-heading text-[clamp(2rem,1.4rem+2.4vw,3.5rem)] leading-none font-bold uppercase">
-                    {member.name}
-                  </h3>
-                  <p className="mt-4 font-mono text-sm font-semibold tracking-[0.25em] text-primary uppercase">
-                    {member.title}
-                  </p>
-                  <span
-                    aria-hidden="true"
-                    className="mt-6 block h-px w-24 bg-gradient-to-r from-glow via-primary to-transparent"
-                  />
-                  {member.bio && (
-                    <p className="mt-6 max-w-lg text-base leading-relaxed text-muted-foreground md:text-lg">
-                      {member.bio}
-                    </p>
-                  )}
-                </Reveal>
-              </li>
-            );
-          })}
-        </ul>
+        <TeamShowcase portraits={portraits} names={team.map((member) => member.name)}>
+          {team.map((member, i) => (
+            <li
+              key={`${member.name}-${member.title}`}
+              className="border-b border-border pb-10 group-data-showcase/showcase:flex group-data-showcase/showcase:min-h-[58svh] group-data-showcase/showcase:flex-col group-data-showcase/showcase:justify-center group-data-showcase/showcase:py-12"
+            >
+              <div className="mb-8 group-data-showcase/showcase:hidden">{portraits[i]}</div>
+              <p className="mb-4 text-sm font-medium text-[var(--site-contrast,var(--glow))]">
+                {member.title}
+              </p>
+              <h3 className="max-w-[16ch] font-sans text-[clamp(2rem,1.25rem+3vw,4rem)] leading-[1.06] font-semibold tracking-tight text-balance">
+                {member.name}
+              </h3>
+              {member.bio && (
+                <p className="mt-6 max-w-[44ch] text-base leading-relaxed text-muted-foreground md:text-lg">
+                  {member.bio}
+                </p>
+              )}
+            </li>
+          ))}
+        </TeamShowcase>
       </Container>
     </section>
   );

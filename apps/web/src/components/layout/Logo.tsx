@@ -13,7 +13,7 @@ export function Logo({ className }: { className?: string }) {
     >
       <Image src="/brand/logo.webp" alt="" width={35} height={30} className="h-[30px] w-auto" />
       <span>
-        Digix<span className="text-primary">Squad</span>
+        DigitalX<span className="text-primary">Squad</span>
       </span>
     </Link>
   );

@@ -53,7 +53,7 @@ export function MobileMenu({
       {open && (
         <div
           id="mobile-menu"
-          className="chamfer absolute inset-x-4 top-[calc(100%+8px)] max-h-[calc(100dvh-96px)] overflow-y-auto bg-surface/95 p-2 shadow-[inset_0_0_0_1px_rgb(255_106_0/0.35)] backdrop-blur-md sm:left-auto sm:w-80"
+          className="chamfer absolute inset-x-4 top-[calc(100%+8px)] max-h-[calc(100dvh-96px)] overflow-y-auto bg-surface/95 p-2 shadow-[inset_0_0_0_1px_var(--secondary-button-edge)] backdrop-blur-md motion-safe:animate-[mobile-menu-in_180ms_ease-out] sm:left-auto sm:w-80"
         >
           <p id="mobile-menu-sections" className={titleClass}>
             {mobileNavTitles.sections}

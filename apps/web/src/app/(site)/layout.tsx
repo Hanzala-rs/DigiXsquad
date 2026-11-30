@@ -7,7 +7,7 @@ import { getSiteContent } from '@/lib/site-content';
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const { company, hero, sponsors } = await getSiteContent();
   return (
-    <>
+    <div className="public-site">
       <Navbar ctaLabel={hero.primary_cta} />
       <main id="main">{children}</main>
       <Footer company={company} sponsors={sponsors} />
@@ -15,6 +15,6 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         number={company.whatsapp}
         message={`Hi ${company.name}, I'd like to discuss hiring.`}
       />
-    </>
+    </div>
   );
 }
