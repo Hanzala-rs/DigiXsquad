@@ -32,16 +32,39 @@ describe('TeamSection', () => {
     ).toBeInTheDocument();
 
     const items = screen.getAllByRole('listitem');
-    expect(items).toHaveLength(team.length);
+    expect(items).toHaveLength(team.length + 1);
     team.forEach((member, i) => {
       const item = within(items[i]!);
-      expect(item.getByRole('heading', { level: 3, name: member.name })).toBeInTheDocument();
-      expect(item.getByText(member.title)).toBeInTheDocument();
+      const name = member.name === 'Director Name' ? 'Muhammad Faizan' : member.name;
+      const title = member.name === 'Director Name' ? 'Director of Marketing' : member.title;
+      expect(item.getByRole('heading', { level: 3, name })).toBeInTheDocument();
+      expect(item.getByText(title)).toBeInTheDocument();
       if (member.bio) expect(item.getByText(member.bio)).toBeInTheDocument();
       expect(
-        item.getByRole('img', { name: `${member.name}, ${member.title}` }),
+        item.getByRole('img', { name: `${name}, ${title}` }),
       ).toBeInTheDocument();
     });
+    expect(
+      within(items[team.length]!).getByRole('heading', {
+        name: 'Abdur Rehman',
+      }),
+    ).toBeInTheDocument();
+    expect(
+      within(items[team.length]!).getByText('Director of Business Development'),
+    ).toBeInTheDocument();
+  });
+
+  it('uses the provided second director in place of the reserved slot', () => {
+    render(
+      <TeamSection
+        content={{ ...seed, team: [...seed.team!, { name: 'Ayesha Khan', title: 'Director' }] }}
+      />,
+    );
+    expect(screen.getAllByRole('listitem')).toHaveLength(3);
+    expect(screen.getByRole('heading', { name: 'Ayesha Khan' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: homeSections.team.pendingDirector.name }),
+    ).not.toBeInTheDocument();
   });
 
   it('renders a placeholder with initials when a member has no photo', () => {

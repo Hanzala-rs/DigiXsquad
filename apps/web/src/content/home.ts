@@ -2,6 +2,8 @@
  * Home page UI copy: section labels and hero decoration words. Business content (story,
  * team, counters, sponsors, founder) comes from getSiteContent(), not from here.
  */
+export const founderPortraitSrc = '/brand/founder-ceo.webp';
+
 export const homeHeroExtras = {
   wordLeft: 'Digital',
   wordRight: 'Squad',
@@ -26,7 +28,21 @@ export const homeAnchors = {
 
 export const homeSections = {
   about: { eyebrow: 'About the company', title: 'What we do' },
-  team: { eyebrow: 'Leadership', title: 'Team members' },
+  team: {
+    eyebrow: 'Leadership',
+    title: 'Team members',
+    firstDirector: {
+      name: 'Muhammad Faizan',
+      title: 'Director of Marketing',
+      photo_url: '/brand/faizan.png',
+    },
+    pendingDirector: {
+      name: 'Abdur Rehman',
+      title: 'Director of Business Development',
+      photo_url: '/brand/abdur%20rehman.png',
+      bio: 'Builds client relationships, develops partnerships, and helps organizations find the right IT teams for their projects.',
+    },
+  },
   squads: {
     eyebrow: 'Our squads',
     title: 'Ready-to-deploy teams',
