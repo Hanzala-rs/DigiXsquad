@@ -1,6 +1,6 @@
 // Asset script: builds the hero/team founder images from a source photo.
 //
-//   node apps/web/scripts/make-founder-mask.mjs [source]
+//   node apps/web/scripts/make-founder-mask.mjs [source] [display-filename] [background-min-brightness]
 //
 // - Source with transparency (default: brand/founder-cutout.png): its alpha is used as-is.
 // - Source on a plain white studio background (e.g. brand/founder-2026.jpg): background is
@@ -18,6 +18,8 @@ const require = createRequire(createRequire(import.meta.url).resolve('next/packa
 const sharp = require('sharp');
 
 const source = process.argv[2] ?? join(here, '../../../brand/founder-cutout.png');
+const displayFilename = process.argv[3] ?? 'founder-portrait.webp';
+const backgroundMin = Number(process.argv[4] ?? 218);
 const outDir = join(here, '../public/brand');
 
 const { data, info } = await sharp(source)
@@ -49,7 +51,7 @@ async function alphaFromWhiteBackground() {
     const b = data[i * 3 + 2];
     const lo = Math.min(r, g, b);
     const hi = Math.max(r, g, b);
-    candidate[i] = lo > 218 && hi - lo < 24 ? 1 : 0;
+    candidate[i] = lo > backgroundMin && hi - lo < 24 ? 1 : 0;
   }
 
   // 2. Flood fill from every border pixel through candidates.
@@ -121,22 +123,33 @@ for (let i = 0; i < w * h; i++) {
     y1 = Math.max(y1, y);
   }
 }
-const cutoutBuf = await sharp(rgba, { raw: { width: w, height: h, channels: 4 } })
-  .extract({ left: x0, top: y0, width: x1 - x0 + 1, height: y1 - y0 + 1 })
-  .png()
-  .toBuffer();
+const bounds = { left: x0, top: y0, width: x1 - x0 + 1, height: y1 - y0 + 1 };
+const cutout = (pixels) =>
+  sharp(pixels, { raw: { width: w, height: h, channels: 4 } }).extract(bounds);
+
+// White JPEG backgrounds leave a pale fringe that shows on the dark hero.
+const displayPixels = Buffer.from(rgba);
+if (!hasCutout) {
+  const cleanAlpha = await sharp(softAlpha, { raw: { width: w, height: h, channels: 1 } })
+    .dilate(5)
+    .blur(1)
+    .extractChannel(0)
+    .raw()
+    .toBuffer();
+  for (let i = 0; i < w * h; i++) displayPixels[i * 4 + 3] = cleanAlpha[i];
+}
 
 // Display image for next/image (hero fallback + team card).
-const full = await sharp(cutoutBuf)
+const full = await cutout(displayPixels)
   .resize({ height: 1100, withoutEnlargement: true })
-  .webp({ quality: 82, alphaQuality: 90 })
-  .toFile(join(outDir, 'founder-portrait.webp'));
+  .webp({ quality: 94, alphaQuality: 100 })
+  .toFile(join(outDir, displayFilename));
 // Small source the particle sampler reads with getImageData (one pixel ≈ one particle slot).
-const small = await sharp(cutoutBuf)
+const small = await cutout(rgba)
   .resize({ height: 360 })
   .png({ compressionLevel: 9 })
   .toFile(join(outDir, 'founder-portrait-particles.png'));
 
 console.log(`source ${hasCutout ? 'alpha' : 'white-background flood fill'}`);
-console.log(`founder-portrait.webp ${full.width}x${full.height} (${full.size} B)`);
+console.log(`${displayFilename} ${full.width}x${full.height} (${full.size} B)`);
 console.log(`founder-portrait-particles.png ${small.width}x${small.height} (${small.size} B)`);

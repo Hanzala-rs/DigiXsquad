@@ -29,9 +29,9 @@ const ease = [0.16, 1, 0.3, 1] as const; // --ease-out
 export function Reveal({
   children,
   from = 'up',
-  distance = 32,
+  distance = 18,
   delay = 0,
-  duration = 0.8,
+  duration = 0.55,
   amount = 0.25,
   className,
   as = 'div',
@@ -72,7 +72,7 @@ const groupVariants = (stagger: number, delay: number): Variants => ({
 /** Parent for staggered children: wrap each child in <RevealItem>. */
 export function RevealGroup({
   children,
-  stagger = 0.1,
+  stagger = 0.08,
   delay = 0,
   amount = 0.2,
   className,
@@ -106,7 +106,7 @@ export function RevealGroup({
 export function RevealItem({
   children,
   from = 'up',
-  distance = 28,
+  distance = 16,
   className,
   as = 'div',
 }: {
@@ -126,7 +126,7 @@ export function RevealItem({
       className={className}
       variants={{
         hidden: { opacity: 0, ...offset(from, distance) },
-        show: { opacity: 1, x: 0, y: 0, transition: { duration: 0.7, ease } },
+        show: { opacity: 1, x: 0, y: 0, transition: { duration: 0.55, ease } },
       }}
     >
       {children}

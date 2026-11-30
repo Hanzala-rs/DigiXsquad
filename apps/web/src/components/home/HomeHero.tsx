@@ -3,7 +3,7 @@ import { ArrowDown } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { homeAnchors, homeHeroExtras as extras } from '@/content/home';
+import { founderPortraitSrc, homeAnchors, homeHeroExtras as extras } from '@/content/home';
 import { HeroStage } from './HeroStage';
 import { ParticlePortrait } from './ParticlePortrait';
 
@@ -38,10 +38,10 @@ export function HomeHero({ content }: { content: SiteContent }) {
         <div className="ds-portrait-base">
           <Image
             className="ds-portrait"
-            src="/brand/founder-portrait.webp"
+            src={founderPortraitSrc}
             alt={alt}
-            width={613}
-            height={1100}
+            width={780}
+            height={1006}
             sizes="(max-width: 819px) min(44vh, 400px), min(55vh, 547px)"
             quality={90}
             priority

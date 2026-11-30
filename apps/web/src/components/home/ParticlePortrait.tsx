@@ -20,6 +20,8 @@ const COUNT_MOBILE = 3600;
 const MOBILE_MAX = 819;
 /** Pointer hole radius at a ~740px-tall figure; scaled with the figure. */
 const HOLE_RADIUS = 90;
+const PHOTO_HOLD_MS = 1300;
+const PHOTO_REVEAL_MS = 1300;
 /** The figure box inside .ds-center: same as .ds-portrait (top 10%, full width, 90% height). */
 const FIGURE_TOP = 0.1;
 
@@ -62,9 +64,10 @@ export function ParticlePortrait({ src }: { src: string }) {
     let raf = 0;
     let last = 0;
     let introAt = -1;
+    let startTimer: number | undefined;
     let inView = true;
     let live = false;
-    const pointer = { cx: 0, cy: 0, active: false, strength: 0 };
+    const pointer = { x: 0, y: 0, targetX: 0, targetY: 0, active: false, strength: 0 };
 
     const introReady = () => {
       const s = root.getAttribute('data-intro');
@@ -133,12 +136,16 @@ export function ParticlePortrait({ src }: { src: string }) {
       const dt = last ? (now - last) / 1000 : 1 / 60;
       last = now;
 
-      pointer.strength += ((pointer.active ? 1 : 0) - pointer.strength) * (1 - Math.exp(-dt * 10));
+      const pointerEase = 1 - Math.exp(-Math.min(dt, 0.05) * 12);
+      pointer.x += (pointer.targetX - pointer.x) * pointerEase;
+      pointer.y += (pointer.targetY - pointer.y) * pointerEase;
+      const targetStrength = pointer.active ? 0.85 : 0;
+      pointer.strength += (targetStrength - pointer.strength) * (1 - Math.exp(-dt * 6));
       let p = null;
       if (pointer.strength > 0.01) {
         const r = canvas.getBoundingClientRect();
         const radius = Math.min(120, Math.max(55, (HOLE_RADIUS * box.h) / 740));
-        p = { x: pointer.cx - r.left, y: pointer.cy - r.top, radius, strength: pointer.strength };
+        p = { x: pointer.x - r.left, y: pointer.y - r.top, radius, strength: pointer.strength };
       }
       const progress = exitRef.current?.get() ?? 0;
       const scatter = Math.min(1, Math.max(0, (progress - 0.04) / 0.7));
@@ -163,11 +170,14 @@ export function ParticlePortrait({ src }: { src: string }) {
     };
 
     const start = () => {
-      if (introAt >= 0 || !field || !introReady()) return;
-      // On reveal, wait a beat so the dots rise with the halo/frame (portrait rise has 0.2s delay).
-      introAt = performance.now() + (root.getAttribute('data-intro') === 'reveal' ? 200 : 0);
-      last = 0;
-      schedule();
+      if (startTimer !== undefined || introAt >= 0 || !field || !introReady()) return;
+      // The intro portrait takes 1.3 seconds to settle before the hold starts.
+      const reveal = root.getAttribute('data-intro') === 'reveal' ? PHOTO_REVEAL_MS : 0;
+      startTimer = window.setTimeout(() => {
+        introAt = performance.now();
+        last = 0;
+        schedule();
+      }, reveal + PHOTO_HOLD_MS);
     };
 
     // Load + sample the source image off-screen.
@@ -211,8 +221,12 @@ export function ParticlePortrait({ src }: { src: string }) {
       schedule();
     };
     const onMove = (e: PointerEvent) => {
-      pointer.cx = e.clientX;
-      pointer.cy = e.clientY;
+      if (!pointer.active && pointer.strength < 0.01) {
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+      }
+      pointer.targetX = e.clientX;
+      pointer.targetY = e.clientY;
       pointer.active = true;
     };
     const onEnd = (e: PointerEvent) => {
@@ -235,6 +249,7 @@ export function ParticlePortrait({ src }: { src: string }) {
 
     return () => {
       disposed = true;
+      window.clearTimeout(startTimer);
       if (raf) cancelAnimationFrame(raf);
       img.onload = null;
       ro.disconnect();

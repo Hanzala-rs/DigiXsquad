@@ -14,7 +14,7 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         primary: `${fx} bg-[linear-gradient(135deg,var(--glow),var(--primary)_50%,var(--deep))] text-primary-foreground hover:brightness-110 hover:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.35)]`,
-        ghost: `${fx} bg-surface/75 text-foreground shadow-[inset_0_0_0_1px_rgb(255_106_0/0.6)] backdrop-blur-md hover:bg-primary/10 hover:shadow-[inset_0_0_0_1px_var(--glow),inset_0_0_18px_rgb(255_106_0/0.25)]`,
+        ghost: `${fx} bg-surface/75 text-[color:var(--site-contrast,var(--foreground))] shadow-[inset_0_0_0_1px_var(--secondary-button-edge,rgb(255_106_0/0.6))] backdrop-blur-md hover:bg-[var(--secondary-button-hover,color-mix(in_srgb,var(--primary)_10%,transparent))] hover:shadow-[inset_0_0_0_1px_var(--site-contrast,var(--glow))]`,
         link: 'text-primary underline-offset-4 hover:underline [clip-path:none]',
       },
       size: {

@@ -14,7 +14,7 @@ import { NavItemLink, useMainNavSection } from './SectionNav';
 const SOLID_AFTER = 40;
 
 const linkClass =
-  'relative py-1 transition-colors after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-primary after:transition-transform after:duration-300 hover:text-foreground hover:after:scale-x-100 [&[aria-current]]:text-foreground [&[aria-current]]:after:scale-x-100';
+  'relative py-1 transition-colors duration-200 after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-[var(--site-contrast)] after:transition-transform after:duration-300 after:ease-brand hover:text-[var(--site-contrast)] hover:after:scale-x-100 [&[aria-current]]:text-foreground [&[aria-current]]:after:scale-x-100';
 
 export function Navbar({ ctaLabel }: { ctaLabel: string }) {
   const pathname = usePathname();
