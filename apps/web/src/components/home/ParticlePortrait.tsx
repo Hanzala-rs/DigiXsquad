@@ -18,6 +18,8 @@ import {
 const COUNT_DESKTOP = 7800;
 const COUNT_MOBILE = 3600;
 const MOBILE_MAX = 819;
+/** How long the real photo is shown before it turns into particles. */
+const PHOTO_HOLD_MS = 1500;
 /** Pointer hole radius at a ~740px-tall figure; scaled with the figure. */
 const HOLE_RADIUS = 90;
 const PHOTO_HOLD_MS = 1300;
@@ -133,6 +135,11 @@ export function ParticlePortrait({ src }: { src: string }) {
     const frame = (now: number) => {
       raf = 0;
       if (disposed || !field || !inView || document.hidden) return;
+      // The real photo stays on screen until the hold is over; only then do the dots take over.
+      if (now < introAt) {
+        schedule();
+        return;
+      }
       const dt = last ? (now - last) / 1000 : 1 / 60;
       last = now;
 
