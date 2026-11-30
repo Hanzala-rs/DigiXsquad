@@ -19,10 +19,9 @@ const COUNT_DESKTOP = 7800;
 const COUNT_MOBILE = 3600;
 const MOBILE_MAX = 819;
 /** How long the real photo is shown before it turns into particles. */
-const PHOTO_HOLD_MS = 1500;
+const PHOTO_HOLD_MS = 1300;
 /** Pointer hole radius at a ~740px-tall figure; scaled with the figure. */
 const HOLE_RADIUS = 90;
-const PHOTO_HOLD_MS = 1300;
 const PHOTO_REVEAL_MS = 1300;
 /** The figure box inside .ds-center: same as .ds-portrait (top 10%, full width, 90% height). */
 const FIGURE_TOP = 0.1;
